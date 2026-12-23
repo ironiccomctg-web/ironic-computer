@@ -104,4 +104,4 @@
 document.getElementById('yr').textContent=new Date().getFullYear();
 function searchItems(){const q=document.getElementById('q').value.trim().toLowerCase();if(!q)return;const cats=[...document.querySelectorAll('.cat')];let hit=cats.find(c=>(c.innerText+' '+c.dataset.search).toLowerCase().includes(q));document.getElementById('categories').scrollIntoView({behavior:'smooth'});cats.forEach(c=>c.style.outline='');if(hit){hit.style.outline='3px solid #0878d1';}else{document.getElementById('productNotice').scrollIntoView({behavior:'smooth'});}}
 </script>
-</body></html>
+<script src="products.js"></script>
