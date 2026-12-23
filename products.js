@@ -67,7 +67,7 @@
     });
   }
   function setupFilterStatus(){
-    const heading=document.querySelector('#products .section-head > div');
+    const heading=document.querySelector('#products');
     if(!heading||document.getElementById('icFilterStatus')) return;
     const status=document.createElement('div');
     status.id='icFilterStatus';
@@ -127,7 +127,9 @@
       if(!firebase.apps.length)firebase.initializeApp(firebaseConfig);
       const grid=document.getElementById('productNotice');if(!grid)return;
       addStyles();setupFilterStatus();setupCategoryLinks();
-      const snap=await firebase.firestore().collection('products').orderBy('createdAt','desc').get();
+      let snap;
+      try{snap=await firebase.firestore().collection('products').orderBy('createdAt','desc').get();}
+      catch(orderError){console.warn('Using product list without date sorting:',orderError);snap=await firebase.firestore().collection('products').get();}
       allProducts=snap.docs.map(doc=>doc.data());
       renderProducts();
     }catch(e){console.error('Product list could not load:',e);}
