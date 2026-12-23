@@ -11,6 +11,9 @@
 <div class="row"><div class="field"><label>দাম (টাকা)</label><input id="price" type="number" min="0" placeholder="যেমন: 4500"></div><div class="field"><label>পণ্যের ছবি</label><input id="photo" type="file" accept="image/*"></div></div>
 <div class="field"><label>বিস্তারিত</label><textarea id="description" rows="3" placeholder="পণ্যের সংক্ষিপ্ত বিবরণ"></textarea></div><button type="submit" id="saveBtn">পণ্য সংরক্ষণ করুন</button><button type="button" class="secondary" id="cancelEdit">বাতিল</button></form><div id="adminStatus" class="status">প্রথমে পণ্য যোগ করুন।</div><h2>আপনার পণ্যসমূহ</h2><div id="productList"></div>
 </section>
+
+<section class="panel hidden" id="bannerPanel"><h2>হোমপেজ ব্যানার পরিবর্তন</h2><p class="muted">নতুন ছবি নির্বাচন করে সংরক্ষণ করুন। এটি হোমপেজের বড় ব্যানার হিসেবে দেখাবে।</p><div class="field"><label>ব্যানার ছবি</label><input id="bannerPhoto" type="file" accept="image/*"></div><button id="bannerSave">ব্যানার সংরক্ষণ করুন</button><button class="danger" id="bannerDelete" type="button">ডিফল্ট ব্যানার ফিরিয়ে আনুন</button><div id="bannerStatus" class="status">বর্তমান ব্যানার পরিবর্তন করতে ছবি আপলোড করুন।</div></section>
+<section class="panel hidden" id="categoryPanel"><h2>নতুন পণ্য ক্যাটাগরি যোগ</h2><div class="row"><div class="field"><label>ক্যাটাগরির নাম</label><input id="newCategoryName" placeholder="যেমন: Printer & Scanner"></div><div class="field"><label>ছোট বিবরণ (ঐচ্ছিক)</label><input id="newCategorySub" placeholder="যেমন: Printing"></div></div><button id="categoryAdd">ক্যাটাগরি যোগ করুন</button><div id="categoryStatus" class="status">নতুন ক্যাটাগরি যোগ করলে হোমপেজে দেখাবে।</div><div id="categoryList"></div></section>
 <section class="panel hidden" id="servicePanel">
 <h2>সেবা ব্যবস্থাপনা</h2>
 <form id="serviceForm">
@@ -43,7 +46,7 @@ const CLOUD_NAME='zswc38vb',UPLOAD_PRESET='ironic_products_upload_01';
 firebase.initializeApp(firebaseConfig);const auth=firebase.auth(),db=firebase.firestore();
 const $=id=>document.getElementById(id);let currentImage='';
 function msg(id,s){$(id).textContent=s;}
-function showUser(user){$('loginPanel').classList.toggle('hidden',!!user);$('dashboard').classList.toggle('hidden',!user);if(user){loadProducts();loadServices();loadOffers();$('servicePanel').classList.remove('hidden');$('offerPanel').classList.remove('hidden');}else{$('servicePanel').classList.add('hidden');$('offerPanel').classList.add('hidden');}}
+function showUser(user){$('loginPanel').classList.toggle('hidden',!!user);$('dashboard').classList.toggle('hidden',!user);if(user){loadProducts();loadServices();loadOffers();loadCategories();$('servicePanel').classList.remove('hidden');$('offerPanel').classList.remove('hidden');$('bannerPanel').classList.remove('hidden');$('categoryPanel').classList.remove('hidden');}else{$('servicePanel').classList.add('hidden');$('offerPanel').classList.add('hidden');$('bannerPanel').classList.add('hidden');$('categoryPanel').classList.add('hidden');}}
 auth.onAuthStateChanged(showUser);
 $('loginBtn').onclick=async()=>{try{await auth.signInWithEmailAndPassword($('email').value.trim(),$('password').value);msg('loginStatus','লগইন সফল।');}catch(e){msg('loginStatus','লগইন হয়নি: '+e.message);}};
 $('logoutBtn').onclick=()=>auth.signOut();
@@ -107,4 +110,10 @@ async function loadOffers(){
   });
  }catch(e){msg('offerStatus','অফার লোড হয়নি: '+e.message);}
 }
+
+$('bannerSave').onclick=async()=>{try{const f=$('bannerPhoto').files[0];if(!f)throw new Error('ব্যানার ছবি নির্বাচন করুন।');$('bannerSave').disabled=true;msg('bannerStatus','ছবি আপলোড হচ্ছে...');const imageUrl=await uploadImage(f);await db.collection('siteSettings').doc('banner').set({imageUrl,updatedAt:firebase.firestore.FieldValue.serverTimestamp()});msg('bannerStatus','ব্যানার সফলভাবে পরিবর্তন হয়েছে।');}catch(e){msg('bannerStatus','সমস্যা: '+e.message);}finally{$('bannerSave').disabled=false;}};
+$('bannerDelete').onclick=async()=>{if(confirm('ডিফল্ট ব্যানার ফিরিয়ে আনবেন?')){await db.collection('siteSettings').doc('banner').delete();msg('bannerStatus','ডিফল্ট ব্যানার চালু হয়েছে।');}};
+$('categoryAdd').onclick=async()=>{try{const name=$('newCategoryName').value.trim(),sub=$('newCategorySub').value.trim();if(!name)throw new Error('ক্যাটাগরির নাম লিখুন।');const exists=await db.collection('categories').where('name','==',name).get();if(!exists.empty)throw new Error('এই ক্যাটাগরি আগে থেকেই আছে।');await db.collection('categories').add({name,subtitle:sub,createdAt:firebase.firestore.FieldValue.serverTimestamp()});$('newCategoryName').value='';$('newCategorySub').value='';msg('categoryStatus','ক্যাটাগরি যোগ হয়েছে।');loadCategories();}catch(e){msg('categoryStatus','সমস্যা: '+e.message);}};
+async function loadCategories(){try{const s=await db.collection('categories').orderBy('createdAt','desc').get();const box=$('categoryList');box.innerHTML='';s.forEach(d=>{const v=d.data(),row=document.createElement('div');row.className='product';const t=document.createElement('b');t.textContent=v.name+(v.subtitle?' — '+v.subtitle:'');const del=document.createElement('button');del.textContent='Delete';del.className='danger';del.onclick=async()=>{if(confirm('ক্যাটাগরি মুছবেন?')){await db.collection('categories').doc(d.id).delete();loadCategories();}};row.append(t,del);box.append(row);});}catch(e){msg('categoryStatus','ক্যাটাগরি লোড হয়নি: '+e.message);}}
+
 </script></body></html>
