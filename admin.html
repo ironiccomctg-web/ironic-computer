@@ -22,7 +22,20 @@
 <button type="submit" id="serviceSaveBtn">সেবা সংরক্ষণ করুন</button><button type="button" class="secondary" id="serviceCancel">বাতিল</button>
 </form>
 <div id="serviceStatus" class="status">সেবা যোগ করুন।</div><h2>আপনার সেবাসমূহ</h2><div id="serviceList"></div>
-</section></main>
+<section class="panel hidden" id="offerPanel">
+<h2>অফার পোস্টার আপলোড</h2>
+<p class="muted">অফারের পোস্টার ছবি আপলোড করলে ওয়েবসাইটের হোমপেজে সবাই দেখতে পাবে।</p>
+<form id="offerForm">
+<input type="hidden" id="offerEditId">
+<div class="field"><label>অফারের নাম</label><input id="offerTitle" placeholder="যেমন: শীতকালীন বিশেষ ছাড়"></div>
+<div class="field"><label>পোস্টার ছবি *</label><input id="offerPhoto" type="file" accept="image/*"></div>
+<div class="field"><label>অফারের বিবরণ (ঐচ্ছিক)</label><textarea id="offerDescription" rows="2" placeholder="অফারের বিস্তারিত লিখুন"></textarea></div>
+<div class="field"><label>অফার লিংক (ঐচ্ছিক)</label><input id="offerLink" type="url" placeholder="https://..."></div>
+<button type="submit" id="offerSaveBtn">অফার পোস্টার প্রকাশ করুন</button><button type="button" class="secondary" id="offerCancel">বাতিল</button>
+</form>
+<div id="offerStatus" class="status">এখান থেকে অফার পোস্টার যোগ করতে পারবেন।</div>
+<h2>আপলোড করা অফার</h2><div id="offerList"></div>
+</section></section></main>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script><script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script><script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
 <script>
 const firebaseConfig={apiKey:"AIzaSyAzj42Ns1OrZkpTyfk9dscCTFqc2FpoXI4",authDomain:"ironic-computer.firebaseapp.com",projectId:"ironic-computer",storageBucket:"ironic-computer.firebasestorage.app",messagingSenderId:"845083360989",appId:"1:845083360989:web:2c2c3493a40cc14c31a534",measurementId:"G-3T180YD1ZJ"};
@@ -30,7 +43,7 @@ const CLOUD_NAME='zswc38vb',UPLOAD_PRESET='ironic_products_upload_01';
 firebase.initializeApp(firebaseConfig);const auth=firebase.auth(),db=firebase.firestore();
 const $=id=>document.getElementById(id);let currentImage='';
 function msg(id,s){$(id).textContent=s;}
-function showUser(user){$('loginPanel').classList.toggle('hidden',!!user);$('dashboard').classList.toggle('hidden',!user);if(user){loadProducts();loadServices();$('servicePanel').classList.remove('hidden');}else{$('servicePanel').classList.add('hidden');}}
+function showUser(user){$('loginPanel').classList.toggle('hidden',!!user);$('dashboard').classList.toggle('hidden',!user);if(user){loadProducts();loadServices();loadOffers();$('servicePanel').classList.remove('hidden');$('offerPanel').classList.remove('hidden');}else{$('servicePanel').classList.add('hidden');$('offerPanel').classList.add('hidden');}}
 auth.onAuthStateChanged(showUser);
 $('loginBtn').onclick=async()=>{try{await auth.signInWithEmailAndPassword($('email').value.trim(),$('password').value);msg('loginStatus','লগইন সফল।');}catch(e){msg('loginStatus','লগইন হয়নি: '+e.message);}};
 $('logoutBtn').onclick=()=>auth.signOut();
@@ -63,4 +76,35 @@ async function loadServices(){
  }catch(e){msg('serviceStatus','সেবা লোড হয়নি: '+e.message);}
 }
 async function loadProducts(){try{const snap=await db.collection('products').orderBy('createdAt','desc').get();const list=$('productList');list.innerHTML='';if(snap.empty){list.textContent='এখনো কোনো পণ্য যোগ করা হয়নি।';return;}snap.forEach(doc=>{const p=doc.data(),item=document.createElement('div');item.className='product';if(p.imageUrl){const im=document.createElement('img');im.src=p.imageUrl;im.alt=p.name||'Product';item.appendChild(im);}const info=document.createElement('div');info.className='info';const title=document.createElement('b');title.textContent=p.name||'Product';const detail=document.createElement('div');detail.className='muted';detail.textContent=[p.brand,p.model,p.price?'৳ '+p.price:''].filter(Boolean).join(' • ');info.append(title,detail);const edit=document.createElement('button');edit.textContent='Edit';edit.onclick=()=>{ $('editId').value=doc.id;$('name').value=p.name||'';$('category').value=p.category||'Other';$('brand').value=p.brand||'';$('model').value=p.model||'';$('price').value=p.price||'';$('description').value=p.description||'';currentImage=p.imageUrl||'';$('saveBtn').textContent='পরিবর্তন সংরক্ষণ করুন';window.scrollTo({top:0,behavior:'smooth'});};const del=document.createElement('button');del.textContent='Delete';del.className='danger';del.onclick=async()=>{if(confirm('এই পণ্যটি মুছে ফেলবেন?')){await db.collection('products').doc(doc.id).delete();loadProducts();}};item.append(info,edit,del);list.appendChild(item);});}catch(e){msg('adminStatus','পণ্য লোড হয়নি: '+e.message);}}
+
+let currentOfferImage='';
+$('offerForm').onsubmit=async e=>{
+ e.preventDefault();if(!auth.currentUser)return msg('offerStatus','আগে লগইন করুন।');
+ try{
+  $('offerSaveBtn').disabled=true;msg('offerStatus','পোস্টার আপলোড হচ্ছে...');
+  let imageUrl=currentOfferImage;const file=$('offerPhoto').files[0];if(file)imageUrl=await uploadImage(file);
+  if(!imageUrl)throw new Error('অফারের পোস্টার ছবি নির্বাচন করুন।');
+  const data={title:$('offerTitle').value.trim(),description:$('offerDescription').value.trim(),link:$('offerLink').value.trim(),imageUrl,updatedAt:firebase.firestore.FieldValue.serverTimestamp()};
+  const id=$('offerEditId').value;
+  if(id)await db.collection('offers').doc(id).update(data);
+  else{data.createdAt=firebase.firestore.FieldValue.serverTimestamp();await db.collection('offers').add(data);}
+  resetOfferForm();msg('offerStatus','অফার পোস্টার ওয়েবসাইটে প্রকাশ হয়েছে।');await loadOffers();
+ }catch(e){msg('offerStatus','সমস্যা: '+e.message);}finally{$('offerSaveBtn').disabled=false;}
+};
+function resetOfferForm(){$('offerForm').reset();$('offerEditId').value='';currentOfferImage='';$('offerSaveBtn').textContent='অফার পোস্টার প্রকাশ করুন';}
+$('offerCancel').onclick=resetOfferForm;
+async function loadOffers(){
+ try{
+  const snap=await db.collection('offers').orderBy('createdAt','desc').get();const list=$('offerList');list.innerHTML='';
+  if(snap.empty){list.textContent='এখনো কোনো অফার পোস্টার আপলোড করা হয়নি।';return;}
+  snap.forEach(doc=>{
+   const o=doc.data(),item=document.createElement('div');item.className='product';
+   const im=document.createElement('img');im.className='service-thumb';im.src=o.imageUrl;im.alt=o.title||'Offer poster';item.appendChild(im);
+   const info=document.createElement('div');info.className='info';const title=document.createElement('b');title.textContent=o.title||'অফার পোস্টার';const detail=document.createElement('div');detail.className='muted';detail.textContent=o.description||'';info.append(title,detail);
+   const edit=document.createElement('button');edit.textContent='Edit';edit.onclick=()=>{$('offerEditId').value=doc.id;$('offerTitle').value=o.title||'';$('offerDescription').value=o.description||'';$('offerLink').value=o.link||'';currentOfferImage=o.imageUrl||'';$('offerSaveBtn').textContent='পরিবর্তন সংরক্ষণ করুন';$('offerPanel').scrollIntoView({behavior:'smooth'});};
+   const del=document.createElement('button');del.textContent='Delete';del.className='danger';del.onclick=async()=>{if(confirm('এই অফার পোস্টারটি মুছে ফেলবেন?')){await db.collection('offers').doc(doc.id).delete();loadOffers();}};
+   item.append(info,edit,del);list.appendChild(item);
+  });
+ }catch(e){msg('offerStatus','অফার লোড হয়নি: '+e.message);}
+}
 </script></body></html>
