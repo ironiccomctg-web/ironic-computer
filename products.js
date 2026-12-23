@@ -21,7 +21,15 @@
     'keyboard & mouse':['keyboard & mouse','keyboard','mouse'],
     'audio':['audio','headphone','headphones','speaker','speakers','earphone','earphones'],
     'laptop':['laptop','notebook'],
-    'networking':['networking','router','wifi','wi-fi','network']
+    'networking':['networking','router','wifi','wi-fi','network'],
+    'smart watch':['smart watch','smartwatch','watch'],
+    'power bank':['power bank','powerbank','portable charger'],
+    'neckband':['neckband','neck band'],
+    'earbuds':['earbuds','earbud','tws','true wireless'],
+    'charger & cable':['charger & cable','charger','charging cable','adapter','cable'],
+    'mobile accessories':['mobile accessories','phone stand','mobile stand','otg','phone cover','mobile cover'],
+    'gaming gadgets':['gaming gadgets','gaming','gaming mouse','gaming keyboard','gamepad'],
+    'other gadgets':['other gadgets','gadget','accessory','accessories']
   };
   let allProducts=[];
   let activeCategory='';
