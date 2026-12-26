@@ -1,0 +1,145 @@
+<!doctype html>
+<html lang="bn"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>IRONIC COMPUTER | Admin</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f2f5f8;color:#182534;font-family:Arial,'Noto Sans Bengali',sans-serif}.wrap{max-width:950px;margin:30px auto;padding:18px}.panel{background:white;border:1px solid #e1e7ed;border-radius:14px;padding:24px;margin-bottom:18px;box-shadow:0 5px 18px #17344b0b}h1{margin:0 0 8px;color:#092237}h2{font-size:20px;margin:0 0 16px}.muted{color:#667789;font-size:14px}.field{margin:12px 0}label{display:block;font-weight:bold;font-size:14px;margin-bottom:6px}input,textarea,select{width:100%;padding:12px;border:1px solid #cbd5df;border-radius:8px;font-size:15px}button{border:0;border-radius:8px;background:#0878d1;color:white;padding:12px 18px;font-weight:bold;cursor:pointer;margin:4px}button.secondary{background:#526474}button.danger{background:#c53b3b}.row{display:grid;grid-template-columns:1fr 1fr;gap:12px}.hidden{display:none}.product{display:flex;gap:14px;align-items:center;border-top:1px solid #e6ebf0;padding:14px 0}.product img{width:70px;height:70px;object-fit:contain;background:#eef3f7;border-radius:8px}.product .info{flex:1}.service-thumb{width:70px;height:70px;object-fit:cover;border-radius:8px;background:#eef3f7}.status{padding:10px;background:#edf6fc;border-radius:8px;margin:12px 0;white-space:pre-wrap}.top{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}@media(max-width:600px){.row{grid-template-columns:1fr}.wrap{margin:10px auto;padding:10px}.panel{padding:17px}.product{align-items:flex-start}.product img{width:58px;height:58px}}
+</style></head><body><main class="wrap">
+<div class="panel top"><div><h1>IRONIC COMPUTER</h1><div class="muted">Admin Dashboard — পণ্য যোগ, সম্পাদনা ও মুছে ফেলুন</div></div><a href="./" target="_blank">ওয়েবসাইট দেখুন ↗</a></div>
+<section class="panel" id="loginPanel"><h2>Admin Login</h2><div class="field"><label>Email</label><input id="email" type="email" value="ironiccomctg@gmail.com" autocomplete="username"></div><div class="field"><label>Password</label><input id="password" type="password" autocomplete="current-password"></div><button id="loginBtn">LOG IN</button><div id="loginStatus" class="status">আপনার Firebase Auth পাসওয়ার্ড দিয়ে লগইন করুন।</div></section>
+<section class="panel hidden" id="dashboard"><div class="top"><h2>পণ্য ব্যবস্থাপনা</h2><button class="secondary" id="logoutBtn">Logout</button></div>
+<form id="productForm"><input type="hidden" id="editId"><div class="row"><div class="field"><label>পণ্যের নাম *</label><input id="name" required placeholder="যেমন: Kingston NV2 500GB"></div><div class="field"><label>ক্যাটাগরি</label><select id="category"><option>Processor</option><option>Motherboard</option><option>RAM</option><option>SSD</option><option>HDD</option><option>Graphics Card</option><option>Power Supply</option><option>PC Casing</option><option>Monitor</option><option>Keyboard & Mouse</option><option>Laptop</option><option>Networking</option><option>Smart Watch</option><option>Power Bank</option><option>Neckband</option><option>Earbuds</option><option>Charger & Cable</option><option>Mobile Accessories</option><option>Gaming Gadgets</option><option>Other Gadgets</option><option>Other</option></select></div></div>
+<div class="row"><div class="field"><label>Brand</label><input id="brand" placeholder="যেমন: Kingston"></div><div class="field"><label>Model</label><input id="model" placeholder="যেমন: NV2"></div></div>
+<div class="row"><div class="field"><label>দাম (টাকা)</label><input id="price" type="number" min="0" placeholder="যেমন: 4500"></div><div class="field"><label>পণ্যের ছবি</label><input id="photo" type="file" accept="image/*"></div></div>
+<div class="field"><label>বিস্তারিত</label><textarea id="description" rows="3" placeholder="পণ্যের সংক্ষিপ্ত বিবরণ"></textarea></div><button type="submit" id="saveBtn">পণ্য সংরক্ষণ করুন</button><button type="button" class="secondary" id="cancelEdit">বাতিল</button></form><div id="adminStatus" class="status">প্রথমে পণ্য যোগ করুন।</div><h2>আপনার পণ্যসমূহ</h2><div id="productList"></div>
+</section>
+<section class="panel hidden" id="ordersPanel"><h2>অর্ডার ব্যবস্থাপনা</h2><p class="muted">নতুন অর্ডার দেখুন, কনফার্ম করুন এবং অর্ডার স্লিপ প্রিন্ট করুন।</p><button type="button" id="refreshOrders" class="secondary">রিফ্রেশ</button><div id="ordersStatus" class="status">অর্ডার লোড হচ্ছে...</div><div id="ordersList"></div></section>
+
+<section class="panel hidden" id="bannerPanel"><h2>হোমপেজ ব্যানার পরিবর্তন</h2><p class="muted">নতুন ছবি নির্বাচন করে সংরক্ষণ করুন। এটি হোমপেজের বড় ব্যানার হিসেবে দেখাবে।</p><div class="field"><label>ব্যানার ছবি</label><input id="bannerPhoto" type="file" accept="image/*"></div><button id="bannerSave">ব্যানার সংরক্ষণ করুন</button><button class="danger" id="bannerDelete" type="button">ডিফল্ট ব্যানার ফিরিয়ে আনুন</button><div id="bannerStatus" class="status">বর্তমান ব্যানার পরিবর্তন করতে ছবি আপলোড করুন।</div></section>
+<section class="panel hidden" id="categoryPanel"><h2>নতুন পণ্য ক্যাটাগরি যোগ</h2><div class="row"><div class="field"><label>ক্যাটাগরির নাম</label><input id="newCategoryName" placeholder="যেমন: Printer & Scanner"></div><div class="field"><label>ছোট বিবরণ (ঐচ্ছিক)</label><input id="newCategorySub" placeholder="যেমন: Printing"></div></div><button id="categoryAdd">ক্যাটাগরি যোগ করুন</button><div id="categoryStatus" class="status">নতুন ক্যাটাগরি যোগ করলে হোমপেজে দেখাবে।</div><div id="categoryList"></div></section>
+<section class="panel hidden" id="servicePanel">
+<h2>সেবা ব্যবস্থাপনা</h2>
+<form id="serviceForm">
+<input type="hidden" id="serviceEditId">
+<div class="field"><label>সেবার নাম *</label><input id="serviceName" required placeholder="যেমন: কম্পিউটার সার্ভিসিং"></div>
+<div class="field"><label>ক্যাটাগরি</label><input id="serviceCategory" placeholder="যেমন: Repair / Support"></div>
+<div class="field"><label>সেবার ছবি</label><input id="servicePhoto" type="file" accept="image/*"></div>
+<div class="field"><label>বিস্তারিত</label><textarea id="serviceDescription" rows="3" placeholder="সেবার বিবরণ"></textarea></div>
+<button type="submit" id="serviceSaveBtn">সেবা সংরক্ষণ করুন</button><button type="button" class="secondary" id="serviceCancel">বাতিল</button>
+</form>
+<div id="serviceStatus" class="status">সেবা যোগ করুন।</div><h2>আপনার সেবাসমূহ</h2><div id="serviceList"></div>
+<section class="panel hidden" id="offerPanel">
+<h2>অফার পোস্টার আপলোড</h2>
+<p class="muted">অফারের পোস্টার ছবি আপলোড করলে ওয়েবসাইটের হোমপেজে সবাই দেখতে পাবে।</p>
+<form id="offerForm">
+<input type="hidden" id="offerEditId">
+<div class="field"><label>অফারের নাম</label><input id="offerTitle" placeholder="যেমন: শীতকালীন বিশেষ ছাড়"></div>
+<div class="field"><label>পোস্টার ছবি *</label><input id="offerPhoto" type="file" accept="image/*"></div>
+<div class="field"><label>অফারের বিবরণ (ঐচ্ছিক)</label><textarea id="offerDescription" rows="2" placeholder="অফারের বিস্তারিত লিখুন"></textarea></div>
+<div class="field"><label>অফার লিংক (ঐচ্ছিক)</label><input id="offerLink" type="url" placeholder="https://..."></div>
+<button type="submit" id="offerSaveBtn">অফার পোস্টার প্রকাশ করুন</button><button type="button" class="secondary" id="offerCancel">বাতিল</button>
+</form>
+<div id="offerStatus" class="status">এখান থেকে অফার পোস্টার যোগ করতে পারবেন।</div>
+<h2>আপলোড করা অফার</h2><div id="offerList"></div>
+</section></section></main>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script><script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script><script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+<script>
+const firebaseConfig={apiKey:"AIzaSyAzj42Ns1OrZkpTyfk9dscCTFqc2FpoXI4",authDomain:"ironic-computer.firebaseapp.com",projectId:"ironic-computer",storageBucket:"ironic-computer.firebasestorage.app",messagingSenderId:"845083360989",appId:"1:845083360989:web:2c2c3493a40cc14c31a534",measurementId:"G-3T180YD1ZJ"};
+const CLOUD_NAME='zswc38vb',UPLOAD_PRESET='ironic_products_upload_01';
+firebase.initializeApp(firebaseConfig);const auth=firebase.auth(),db=firebase.firestore();
+const $=id=>document.getElementById(id);let currentImage='';
+function msg(id,s){$(id).textContent=s;}
+function showUser(user){$('loginPanel').classList.toggle('hidden',!!user);$('dashboard').classList.toggle('hidden',!user);if(user){loadProducts();loadServices();loadOffers();loadCategories();loadOrders();$('ordersPanel').classList.remove('hidden');$('servicePanel').classList.remove('hidden');$('offerPanel').classList.remove('hidden');$('bannerPanel').classList.remove('hidden');$('categoryPanel').classList.remove('hidden');}else{$('ordersPanel').classList.add('hidden');$('servicePanel').classList.add('hidden');$('offerPanel').classList.add('hidden');$('bannerPanel').classList.add('hidden');$('categoryPanel').classList.add('hidden');}}
+auth.onAuthStateChanged(showUser);
+$('loginBtn').onclick=async()=>{try{await auth.signInWithEmailAndPassword($('email').value.trim(),$('password').value);msg('loginStatus','লগইন সফল।');}catch(e){msg('loginStatus','লগইন হয়নি: '+e.message);}};
+$('logoutBtn').onclick=()=>auth.signOut();
+async function uploadImage(file){const fd=new FormData();fd.append('file',file);fd.append('upload_preset',UPLOAD_PRESET);const res=await fetch(`https://api.cloudinary.com/v1_1/${CLOUD_NAME}/image/upload`,{method:'POST',body:fd});const data=await res.json();if(!res.ok)throw new Error(data.error?.message||'ছবি আপলোড ব্যর্থ');return data.secure_url;}
+$('productForm').onsubmit=async e=>{e.preventDefault();const user=auth.currentUser;if(!user)return msg('adminStatus','আগে লগইন করুন।');try{$('saveBtn').disabled=true;msg('adminStatus','সংরক্ষণ হচ্ছে...');let imageUrl=currentImage;const file=$('photo').files[0];if(file)imageUrl=await uploadImage(file);const data={name:$('name').value.trim(),category:$('category').value,brand:$('brand').value.trim(),model:$('model').value.trim(),price:$('price').value,description:$('description').value.trim(),imageUrl,updatedAt:firebase.firestore.FieldValue.serverTimestamp()};if(!data.name)throw new Error('পণ্যের নাম লিখুন।');const id=$('editId').value;if(id){await db.collection('products').doc(id).update(data);}else{data.createdAt=firebase.firestore.FieldValue.serverTimestamp();await db.collection('products').add(data);}resetForm();msg('adminStatus','পণ্য সফলভাবে সংরক্ষণ হয়েছে।');await loadProducts();}catch(e){msg('adminStatus','সমস্যা: '+e.message);}finally{$('saveBtn').disabled=false;}};
+function resetForm(){$('productForm').reset();$('editId').value='';currentImage='';$('saveBtn').textContent='পণ্য সংরক্ষণ করুন';}
+$('cancelEdit').onclick=resetForm;
+let currentServiceImage='';
+$('serviceForm').onsubmit=async e=>{
+ e.preventDefault();if(!auth.currentUser)return msg('serviceStatus','আগে লগইন করুন।');
+ try{$('serviceSaveBtn').disabled=true;msg('serviceStatus','সংরক্ষণ হচ্ছে...');
+ let imageUrl=currentServiceImage;const file=$('servicePhoto').files[0];if(file)imageUrl=await uploadImage(file);
+ const data={name:$('serviceName').value.trim(),category:$('serviceCategory').value.trim(),description:$('serviceDescription').value.trim(),imageUrl,updatedAt:firebase.firestore.FieldValue.serverTimestamp()};
+ if(!data.name)throw new Error('সেবার নাম লিখুন।');
+ const id=$('serviceEditId').value;if(id)await db.collection('services').doc(id).update(data);else{data.createdAt=firebase.firestore.FieldValue.serverTimestamp();await db.collection('services').add(data);}
+ resetServiceForm();msg('serviceStatus','সেবা সফলভাবে সংরক্ষণ হয়েছে।');await loadServices();
+ }catch(e){msg('serviceStatus','সমস্যা: '+e.message);}finally{$('serviceSaveBtn').disabled=false;}
+};
+function resetServiceForm(){$('serviceForm').reset();$('serviceEditId').value='';currentServiceImage='';$('serviceSaveBtn').textContent='সেবা সংরক্ষণ করুন';}
+$('serviceCancel').onclick=resetServiceForm;
+async function loadServices(){
+ try{const snap=await db.collection('services').orderBy('createdAt','desc').get();const list=$('serviceList');list.innerHTML='';
+ if(snap.empty){list.textContent='এখনো কোনো সেবা যোগ করা হয়নি।';return;}
+ snap.forEach(doc=>{const p=doc.data(),item=document.createElement('div');item.className='product';
+ if(p.imageUrl){const im=document.createElement('img');im.className='service-thumb';im.src=p.imageUrl;im.alt=p.name||'Service';item.appendChild(im);}
+ const info=document.createElement('div');info.className='info';const title=document.createElement('b');title.textContent=p.name||'সেবা';const detail=document.createElement('div');detail.className='muted';detail.textContent=[p.category,p.description].filter(Boolean).join(' • ');info.append(title,detail);
+ const edit=document.createElement('button');edit.textContent='Edit';edit.onclick=()=>{$('serviceEditId').value=doc.id;$('serviceName').value=p.name||'';$('serviceCategory').value=p.category||'';$('serviceDescription').value=p.description||'';currentServiceImage=p.imageUrl||'';$('serviceSaveBtn').textContent='পরিবর্তন সংরক্ষণ করুন';$('servicePanel').scrollIntoView({behavior:'smooth'});};
+ const del=document.createElement('button');del.textContent='Delete';del.className='danger';del.onclick=async()=>{if(confirm('এই সেবাটি মুছে ফেলবেন?')){await db.collection('services').doc(doc.id).delete();loadServices();}};
+ item.append(info,edit,del);list.appendChild(item);});
+ }catch(e){msg('serviceStatus','সেবা লোড হয়নি: '+e.message);}
+}
+async function loadProducts(){try{const snap=await db.collection('products').orderBy('createdAt','desc').get();const list=$('productList');list.innerHTML='';if(snap.empty){list.textContent='এখনো কোনো পণ্য যোগ করা হয়নি।';return;}snap.forEach(doc=>{const p=doc.data(),item=document.createElement('div');item.className='product';if(p.imageUrl){const im=document.createElement('img');im.src=p.imageUrl;im.alt=p.name||'Product';item.appendChild(im);}const info=document.createElement('div');info.className='info';const title=document.createElement('b');title.textContent=p.name||'Product';const detail=document.createElement('div');detail.className='muted';detail.textContent=[p.brand,p.model,p.price?'৳ '+p.price:''].filter(Boolean).join(' • ');info.append(title,detail);const edit=document.createElement('button');edit.textContent='Edit';edit.onclick=()=>{ $('editId').value=doc.id;$('name').value=p.name||'';$('category').value=p.category||'Other';$('brand').value=p.brand||'';$('model').value=p.model||'';$('price').value=p.price||'';$('description').value=p.description||'';currentImage=p.imageUrl||'';$('saveBtn').textContent='পরিবর্তন সংরক্ষণ করুন';window.scrollTo({top:0,behavior:'smooth'});};const share=document.createElement('button');share.textContent='Facebook-এ শেয়ার';share.className='secondary';share.onclick=()=>{const productUrl=new URL('./',window.location.href);productUrl.searchParams.set('product',doc.id);productUrl.hash='products';const shareUrl='https://www.facebook.com/sharer/sharer.php?u='+encodeURIComponent(productUrl.href);window.open(shareUrl,'_blank','noopener,noreferrer');};
+const del=document.createElement('button');del.textContent='Delete';del.className='danger';del.onclick=async()=>{if(confirm('এই পণ্যটি মুছে ফেলবেন?')){await db.collection('products').doc(doc.id).delete();loadProducts();}};item.append(info,edit,share,del);list.appendChild(item);});}catch(e){msg('adminStatus','পণ্য লোড হয়নি: '+e.message);}}
+
+function moneyBD(n){return '৳ '+Number(n||0).toLocaleString('en-BD');}
+function escapeHtml(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
+async function loadOrders(){
+ try{const snap=await db.collection('orders').orderBy('createdAt','desc').get();const box=$('ordersList');box.innerHTML='';
+  if(snap.empty){msg('ordersStatus','এখনো কোনো অর্ডার আসেনি।');return;}msg('ordersStatus',`মোট ${snap.size}টি অর্ডার পাওয়া গেছে।`);
+  snap.forEach(doc=>{const o=doc.data(),row=document.createElement('div');row.className='product';row.style.flexWrap='wrap';
+   const info=document.createElement('div');info.className='info';
+   const date=o.createdAt?.toDate?o.createdAt.toDate().toLocaleString('bn-BD'):'সময় পাওয়া যায়নি';
+   info.innerHTML=`<b>${escapeHtml(o.productName||'পণ্য')} — ${escapeHtml(o.customerName||'')}</b><div class="muted">অর্ডার: ${escapeHtml(doc.id)} | ${escapeHtml(o.phone||'')} | ${date}</div><div class="muted">পরিমাণ: ${o.quantity||1} | পণ্য: ${moneyBD(o.subtotal)} | কুরিয়ার: ${moneyBD(o.deliveryCharge)} | মোট: <b>${moneyBD(o.total)}</b></div><div class="muted">ঠিকানা: ${escapeHtml(o.address||'')} | পেমেন্ট: ${escapeHtml(o.payment||'')}</div><div class="muted">স্ট্যাটাস: <b>${escapeHtml(o.status||'নতুন')}</b></div>`;
+   const confirmBtn=document.createElement('button');confirmBtn.textContent=o.status==='কনফার্ম'?'কনফার্মড':'অর্ডার কনফার্ম';confirmBtn.disabled=o.status==='কনফার্ম';confirmBtn.onclick=async()=>{if(!confirm('এই অর্ডারটি কনফার্ম করবেন?'))return;try{await db.collection('orders').doc(doc.id).update({status:'কনফার্ম',confirmedAt:firebase.firestore.FieldValue.serverTimestamp()});await loadOrders();printOrderSlip(doc.id,{...o,status:'কনফার্ম'});}catch(e){alert('কনফার্ম করা যায়নি: '+e.message);}};
+   const printBtn=document.createElement('button');printBtn.className='secondary';printBtn.textContent='অর্ডার স্লিপ প্রিন্ট';printBtn.onclick=()=>printOrderSlip(doc.id,o);
+   const status=document.createElement('select');status.style.width='auto';['নতুন','কনফার্ম','প্রসেসিং','পাঠানো হয়েছে','ডেলিভারি সম্পন্ন','বাতিল'].forEach(v=>{const op=document.createElement('option');op.value=v;op.textContent=v;status.append(op);});status.value=o.status||'নতুন';status.onchange=async()=>{try{await db.collection('orders').doc(doc.id).update({status:status.value});await loadOrders();}catch(e){alert('স্ট্যাটাস পরিবর্তন হয়নি: '+e.message);}};
+   row.append(info,confirmBtn,printBtn,status);box.append(row);
+  });
+ }catch(e){msg('ordersStatus','অর্ডার লোড হয়নি: '+e.message+'। Firestore Rules-এ orders read অনুমতি প্রয়োজন।');}
+}
+function printOrderSlip(id,o){
+ const w=window.open('','_blank','width=800,height=900');if(!w){alert('প্রিন্ট উইন্ডো ব্লক হয়েছে। Browser popup allow করুন।');return;}
+ const date=o.createdAt?.toDate?o.createdAt.toDate().toLocaleString('en-GB'):'—';
+ w.document.write(`<!doctype html><html lang="bn"><head><meta charset="utf-8"><title>Order Slip ${escapeHtml(id)}</title><style>body{font-family:Arial,'Noto Sans Bengali',sans-serif;color:#172331;padding:28px}.slip{max-width:720px;margin:auto;border:1px solid #ccd5df;padding:28px}.head{display:flex;justify-content:space-between;border-bottom:2px solid #102c40;padding-bottom:14px}.muted{color:#617182;font-size:13px}.id{font-size:20px;font-weight:bold;color:#0878d1;margin:20px 0}table{width:100%;border-collapse:collapse;margin:15px 0}td{padding:10px;border-bottom:1px solid #e0e6ec}td:last-child{text-align:right}.total{font-size:20px;font-weight:bold}.foot{margin-top:35px;display:flex;justify-content:space-between}.sign{border-top:1px solid #555;padding-top:8px;margin-top:45px;width:190px;text-align:center}@media print{button{display:none}.slip{border:0}}</style></head><body><div class="slip"><div class="head"><div><h2>IRONIC COMPUTER</h2><div class="muted">Computer & Technology Store</div><div class="muted">Shell RF Johura Tower, Computer City, SK Mujib Road, Chowmuhani, Agrabad, Chattogram</div><div class="muted">Phone: 01630274300</div></div><div><b>অর্ডার স্লিপ</b><div class="muted">তারিখ: ${escapeHtml(date)}</div><div class="muted">স্ট্যাটাস: ${escapeHtml(o.status||'নতুন')}</div></div></div><div class="id">Order ID: ${escapeHtml(id)}</div><h3>গ্রাহকের তথ্য</h3><div>${escapeHtml(o.customerName||'')}</div><div>${escapeHtml(o.phone||'')}</div><div>${escapeHtml(o.address||'')}</div><div class="muted">এলাকা: ${escapeHtml(o.area||'')}</div><h3>পণ্যের বিবরণ</h3><table><tr><td>পণ্য</td><td>${escapeHtml(o.productName||'')}</td></tr><tr><td>ব্র্যান্ড / মডেল</td><td>${escapeHtml([o.brand,o.model].filter(Boolean).join(' / '))}</td></tr><tr><td>একক মূল্য × পরিমাণ</td><td>${moneyBD(o.unitPrice)} × ${Number(o.quantity||1)}</td></tr><tr><td>পণ্যের মোট</td><td>${moneyBD(o.subtotal)}</td></tr><tr><td>ডেলিভারি (${escapeHtml(o.deliveryLabel||'')})</td><td>${moneyBD(o.deliveryCharge)}</td></tr><tr class="total"><td>সর্বমোট</td><td>${moneyBD(o.total)}</td></tr></table><div>পেমেন্ট পদ্ধতি: ${escapeHtml(o.payment||'')}</div><div>Transaction ID: ${escapeHtml(o.trx||'—')}</div><div>নির্দেশনা: ${escapeHtml(o.notes||'—')}</div><div class="foot"><div class="sign">গ্রাহকের স্বাক্ষর</div><div class="sign">অনুমোদিত স্বাক্ষর</div></div><p class="muted" style="text-align:center;margin-top:25px">ধন্যবাদ — IRONIC COMPUTER</p><button onclick="window.print()">Print</button></div></body></html>`);
+ w.document.close();setTimeout(()=>w.print(),300);
+}
+$('refreshOrders').onclick=loadOrders;
+
+let currentOfferImage='';
+$('offerForm').onsubmit=async e=>{
+ e.preventDefault();if(!auth.currentUser)return msg('offerStatus','আগে লগইন করুন।');
+ try{
+  $('offerSaveBtn').disabled=true;msg('offerStatus','পোস্টার আপলোড হচ্ছে...');
+  let imageUrl=currentOfferImage;const file=$('offerPhoto').files[0];if(file)imageUrl=await uploadImage(file);
+  if(!imageUrl)throw new Error('অফারের পোস্টার ছবি নির্বাচন করুন।');
+  const data={title:$('offerTitle').value.trim(),description:$('offerDescription').value.trim(),link:$('offerLink').value.trim(),imageUrl,updatedAt:firebase.firestore.FieldValue.serverTimestamp()};
+  const id=$('offerEditId').value;
+  if(id)await db.collection('offers').doc(id).update(data);
+  else{data.createdAt=firebase.firestore.FieldValue.serverTimestamp();await db.collection('offers').add(data);}
+  resetOfferForm();msg('offerStatus','অফার পোস্টার ওয়েবসাইটে প্রকাশ হয়েছে।');await loadOffers();
+ }catch(e){msg('offerStatus','সমস্যা: '+e.message);}finally{$('offerSaveBtn').disabled=false;}
+};
+function resetOfferForm(){$('offerForm').reset();$('offerEditId').value='';currentOfferImage='';$('offerSaveBtn').textContent='অফার পোস্টার প্রকাশ করুন';}
+$('offerCancel').onclick=resetOfferForm;
+async function loadOffers(){
+ try{
+  const snap=await db.collection('offers').orderBy('createdAt','desc').get();const list=$('offerList');list.innerHTML='';
+  if(snap.empty){list.textContent='এখনো কোনো অফার পোস্টার আপলোড করা হয়নি।';return;}
+  snap.forEach(doc=>{
+   const o=doc.data(),item=document.createElement('div');item.className='product';
+   const im=document.createElement('img');im.className='service-thumb';im.src=o.imageUrl;im.alt=o.title||'Offer poster';item.appendChild(im);
+   const info=document.createElement('div');info.className='info';const title=document.createElement('b');title.textContent=o.title||'অফার পোস্টার';const detail=document.createElement('div');detail.className='muted';detail.textContent=o.description||'';info.append(title,detail);
+   const edit=document.createElement('button');edit.textContent='Edit';edit.onclick=()=>{$('offerEditId').value=doc.id;$('offerTitle').value=o.title||'';$('offerDescription').value=o.description||'';$('offerLink').value=o.link||'';currentOfferImage=o.imageUrl||'';$('offerSaveBtn').textContent='পরিবর্তন সংরক্ষণ করুন';$('offerPanel').scrollIntoView({behavior:'smooth'});};
+   const del=document.createElement('button');del.textContent='Delete';del.className='danger';del.onclick=async()=>{if(confirm('এই অফার পোস্টারটি মুছে ফেলবেন?')){await db.collection('offers').doc(doc.id).delete();loadOffers();}};
+   item.append(info,edit,del);list.appendChild(item);
+  });
+ }catch(e){msg('offerStatus','অফার লোড হয়নি: '+e.message);}
+}
+
+$('bannerSave').onclick=async()=>{try{const f=$('bannerPhoto').files[0];if(!f)throw new Error('ব্যানার ছবি নির্বাচন করুন।');$('bannerSave').disabled=true;msg('bannerStatus','ছবি আপলোড হচ্ছে...');const imageUrl=await uploadImage(f);await db.collection('siteSettings').doc('banner').set({imageUrl,updatedAt:firebase.firestore.FieldValue.serverTimestamp()});msg('bannerStatus','ব্যানার সফলভাবে পরিবর্তন হয়েছে।');}catch(e){msg('bannerStatus','সমস্যা: '+e.message);}finally{$('bannerSave').disabled=false;}};
+$('bannerDelete').onclick=async()=>{if(confirm('ডিফল্ট ব্যানার ফিরিয়ে আনবেন?')){await db.collection('siteSettings').doc('banner').delete();msg('bannerStatus','ডিফল্ট ব্যানার চালু হয়েছে।');}};
+$('categoryAdd').onclick=async()=>{try{const name=$('newCategoryName').value.trim(),sub=$('newCategorySub').value.trim();if(!name)throw new Error('ক্যাটাগরির নাম লিখুন।');const exists=await db.collection('categories').where('name','==',name).get();if(!exists.empty)throw new Error('এই ক্যাটাগরি আগে থেকেই আছে।');await db.collection('categories').add({name,subtitle:sub,createdAt:firebase.firestore.FieldValue.serverTimestamp()});$('newCategoryName').value='';$('newCategorySub').value='';msg('categoryStatus','ক্যাটাগরি যোগ হয়েছে।');loadCategories();}catch(e){msg('categoryStatus','সমস্যা: '+e.message);}};
+async function loadCategories(){try{const s=await db.collection('categories').orderBy('createdAt','desc').get();const box=$('categoryList');box.innerHTML='';s.forEach(d=>{const v=d.data(),row=document.createElement('div');row.className='product';const t=document.createElement('b');t.textContent=v.name+(v.subtitle?' — '+v.subtitle:'');const del=document.createElement('button');del.textContent='Delete';del.className='danger';del.onclick=async()=>{if(confirm('ক্যাটাগরি মুছবেন?')){await db.collection('categories').doc(d.id).delete();loadCategories();}};row.append(t,del);box.append(row);});}catch(e){msg('categoryStatus','ক্যাটাগরি লোড হয়নি: '+e.message);}}
+
+</script></body></html>
