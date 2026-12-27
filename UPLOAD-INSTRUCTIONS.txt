@@ -1,0 +1,25 @@
+IRONIC COMPUTER — Star Tech-inspired product detail update
+
+Upload/replace these three files in the ROOT of your existing GitHub repository:
+1. index.html
+2. products.js
+3. admin.html
+
+Keep all other existing files and folders, especially:
+- ironic-logo.png
+- services.js
+- offers.js
+- any existing assets/images
+
+Then commit the changes. Existing Firebase products and order data are not deleted.
+
+New optional product fields are available in Admin > Product Management:
+- Regular Price
+- Stock Status
+- Product Code
+- Key Features (one per line)
+- Specification (one per line, use Label: Value)
+- Physical Specification (one per line, use Label: Value)
+- Manufacturer Warranty
+
+Old products continue to display using their existing name, brand, model, price, description and image. New specification sections appear when those fields are filled in.
