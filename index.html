@@ -165,20 +165,75 @@ body{background:#f5f6f8;color:#171b22}
 .footer{background:#11151b}
 @media(max-width:700px){.hero{padding:28px 20px;min-height:245px}.hero:after{opacity:.35}.bar{gap:10px}.brand{min-width:0}.head-actions a{font-size:11px}.navin{gap:17px}}
 
+
+/* ZORIVO-inspired reference layout for IRONIC COMPUTER */
+:root{--orange:#f6a900;--navy:#151515;--bg:#fff;--line:#e7e7e7;--muted:#777}
+body{background:#fff;color:#111;font-family:Arial,"Noto Sans Bengali",sans-serif}
+.zorivo-header{background:#fff;color:#111;position:sticky;top:0;box-shadow:0 1px 0 #e5e5e5}
+.zorivo-bar{max-width:none;min-height:112px;padding:10px 3.1%;display:grid;grid-template-columns:1fr auto 1fr;gap:24px}
+.zorivo-brand{min-width:0;gap:10px}
+.zorivo-brand .brand-logo{width:150px;height:80px;border:0;background:#fff;border-radius:0;padding:0}
+.zorivo-brand span{display:none}
+.zorivo-links{display:flex;gap:48px;align-items:center;justify-content:center}
+.zorivo-links a{font-size:17px;color:#111;font-weight:600}
+.zorivo-actions{display:flex;justify-content:flex-end;align-items:center;gap:30px}
+.zorivo-actions a,.zorivo-actions button{border:0;background:none;color:#111;font-size:27px;padding:4px;cursor:pointer}
+.zorivo-search{position:absolute;right:8%;top:84px;width:0;height:0;overflow:hidden;opacity:0;transition:.2s;box-shadow:0 8px 24px #0002}
+.zorivo-search.search-open{width:min(440px,84vw);height:46px;opacity:1;overflow:hidden;z-index:20}
+.zorivo-search input{display:block}
+.zorivo-search button{background:#f6a900;color:#111}
+.top,.nav{display:none}
+.wrap{max-width:none;padding:0 2.2%}
+.zorivo-hero{background:#fff;color:#111;border-radius:0;min-height:650px;padding:70px 0 65px;display:grid;grid-template-columns:1.04fr 1fr;gap:4.5%;align-items:center}
+.zorivo-hero:after{display:none}
+.zorivo-hero .hero-content{max-width:none}
+.zorivo-hero .eyebrow{font-size:17px;letter-spacing:3px;color:#343434;margin-bottom:18px}
+.zorivo-hero h1{font-size:clamp(42px,5vw,76px);line-height:1.15;font-weight:900;color:#050505;margin:18px 0 32px}
+.zorivo-hero p{font-size:23px;color:#777;line-height:1.7;margin:0 0 42px}
+.zorivo-hero .btn{background:#f6a900;color:#111;border-radius:7px;padding:17px 25px;font-size:20px;box-shadow:0 3px 8px #00000016}
+.hero-visual{height:500px;overflow:hidden;border-radius:12px;background:#f4f4f4;box-shadow:0 2px 6px #0002}
+.hero-visual img{width:100%;height:100%;object-fit:cover;display:block}
+.section-head{margin:48px 0 20px;border-bottom:1px solid #e8e8e8;padding-bottom:14px}
+.section-head h2{font-size:32px;font-weight:800;color:#111}
+.section-head p{font-size:16px;color:#888}
+.categories{grid-template-columns:repeat(6,minmax(0,1fr));gap:22px}
+.cat{min-height:300px;padding:24px 14px 18px;border:1px solid #e5e5e5;border-radius:12px;box-shadow:0 2px 8px #00000006;justify-content:flex-start}
+.cat .ico{width:100%;height:190px;margin:0 0 22px;display:grid;place-items:center;background:#f7f7f7!important;border-radius:4px!important}
+.cat .ico svg{width:100%;height:100%;max-width:180px;max-height:180px}
+.cat b{font-size:19px;color:#111}
+.cat small{font-size:12px;color:#888}
+.cat:hover{border-color:#f6a900;transform:translateY(-2px);box-shadow:0 8px 20px #00000010}
+.products-grid{grid-template-columns:repeat(4,minmax(0,1fr));gap:28px}
+#productNotice .product-card{border:1px solid #e5e5e5;border-radius:12px;box-shadow:none;display:flex;flex-direction:column;min-width:0}
+#productNotice .product-art{height:280px;min-height:280px;background:#f3f3f3;display:grid;place-items:center}
+#productNotice .product-art img{width:100%;height:100%;max-height:100%;object-fit:contain}
+#productNotice .product-body{padding:18px 20px}
+#productNotice .product-body h3{font-size:22px;color:#111;margin:8px 0}
+#productNotice .product-body p{min-height:45px;color:#777}
+#productNotice .product-price{font-size:23px;color:#111}
+#productNotice .product-actions{margin-top:auto}
+#productNotice .product-buy-btn{background:#f6a900;color:#111;border-radius:7px;font-size:15px}
+.product-btn{background:#f6a900;color:#111;border-radius:7px}
+.offer-card,.feature,.notice{border-radius:10px}
+@media(max-width:1050px){.categories{grid-template-columns:repeat(4,minmax(0,1fr))}.zorivo-hero{min-height:520px}.hero-visual{height:390px}}
+@media(max-width:700px){.zorivo-bar{min-height:80px;padding:8px 14px;grid-template-columns:1fr auto}.zorivo-brand .brand-logo{width:105px;height:58px}.zorivo-links{display:none}.zorivo-actions{gap:16px}.zorivo-actions a,.zorivo-actions button{font-size:23px}.zorivo-hero{grid-template-columns:1fr;gap:26px;padding:38px 0 25px;min-height:0}.zorivo-hero h1{font-size:39px;margin:12px 0 18px}.zorivo-hero p{font-size:17px;margin-bottom:22px}.hero-visual{height:270px}.categories{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.cat{min-height:205px;padding:12px 8px}.cat .ico{height:130px;margin-bottom:12px}.cat b{font-size:15px}.products-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}#productNotice .product-art{height:160px;min-height:160px}#productNotice .product-body{padding:12px}#productNotice .product-body h3{font-size:16px}.section-head{margin-top:30px}.section-head h2{font-size:24px}}
+
 </style>
 </head>
 <body>
-<div class="top"><span>স্বাগতম IRONIC COMPUTER-এ</span><span>কম্পিউটার ও প্রযুক্তিপণ্যের নির্ভরযোগ্য ঠিকানা</span></div>
-<header class="header">
- <div class="bar">
-  <a class="brand" href="#"><img class="brand-logo" src="ironic-logo.png" alt="IRONIC COMPUTER official logo"><span><strong>IRONIC COMPUTER</strong><small>TECHNOLOGY STORE</small></span></a>
-  <form class="search" onsubmit="event.preventDefault();searchItems()"><input id="q" type="search" placeholder="পণ্যের নাম লিখে খুঁজুন..." aria-label="পণ্য খুঁজুন"><button aria-label="Search">⌕</button></form>
-  <div class="head-actions"><a href="#categories">ক্যাটাগরি</a><a href="#contact">যোগাযোগ</a></div>
+<header class="header zorivo-header">
+ <div class="bar zorivo-bar">
+  <a class="brand zorivo-brand" href="#"><img class="brand-logo" src="ironic-logo.png" alt="IRONIC COMPUTER official logo"><span><strong>IRONIC COMPUTER</strong><small>COMPUTER & TECHNOLOGY</small></span></a>
+  <nav class="zorivo-links"><a href="#contact">যোগাযোগ</a><a href="#products">শপ</a></nav>
+  <div class="zorivo-actions">
+   <button type="button" aria-label="পণ্য খুঁজুন" onclick="document.getElementById('q').focus();document.querySelector('.search').classList.toggle('search-open')">⌕</button>
+   <a href="#contact" aria-label="অ্যাকাউন্ট">♙</a><a href="#products" aria-label="শপিং ব্যাগ">▢</a>
+  </div>
+  <form class="search zorivo-search" onsubmit="event.preventDefault();searchItems()"><input id="q" type="search" placeholder="পণ্যের নাম লিখে খুঁজুন..." aria-label="পণ্য খুঁজুন"><button aria-label="Search">⌕</button></form>
  </div>
- <nav class="nav"><div class="navin"><a href="#">হোম</a><a href="#categories">সব ক্যাটাগরি</a><a href="#products">সব পণ্য</a><a href="#services">আমাদের সেবা</a><a href="#contact">যোগাযোগ</a></div></nav>
 </header>
 <main class="wrap">
- <section class="hero"><div class="hero-content"><div class="eyebrow">WELCOME TO IRONIC COMPUTER</div><h1>আপনার প্রযুক্তির সঙ্গী,<br>এক জায়গায় সব সমাধান</h1><p>কম্পিউটার, মোবাইল, Smart Watch, Power Bank, Earbuds, Neckband, Gaming Accessories ও প্রয়োজনীয় সব গ্যাজেট—এক জায়গায়।</p><a class="btn" href="#categories">পণ্য দেখুন</a><a class="btn alt" href="#contact">যোগাযোগ</a></div></section>
+ <section class="hero zorivo-hero"><div class="hero-content"><div class="eyebrow">⚡ SMART CHOICE. BETTER TECHNOLOGY.</div><h1>প্রযুক্তির সাথে,<br>স্মার্ট জীবনের পথে...</h1><p>উন্নত মানের কম্পিউটার ও ইলেকট্রনিক পণ্য নিয়ে এখন আপনার পাশে – IRONIC COMPUTER</p><a class="btn" href="#products">এখনই কিনুন&nbsp; →</a></div><div class="hero-visual"><img src="https://ventasnifelca.com/assets/hero-tech-D_g67nRu.jpg" alt="Smart technology accessories"></div></section>
  <section id="offersSection" class="offers-section" hidden>
   <div class="section-head"><div><h2>চলমান অফার</h2><p>আমাদের বিশেষ অফার ও ছাড়ের পোস্টার</p></div></div>
   <div id="offersGrid" class="offers-grid"></div>
