@@ -110,8 +110,8 @@
      <div class="ic-checkout-field"><label for="icPhone">মোবাইল নম্বর *</label><input id="icPhone" name="phone" type="tel" required placeholder="01XXXXXXXXX" autocomplete="tel"><small class="ic-hint">সচল নম্বর দিন, প্রয়োজনে যোগাযোগ করা হবে</small></div>
      <div class="ic-checkout-field"><label for="icQty">পরিমাণ *</label><input id="icQty" name="quantity" type="number" min="1" value="1" required></div>
      <div class="ic-checkout-field"><label for="icArea">এলাকা / শহর *</label><input id="icArea" name="area" required placeholder="যেমন: আগ্রাবাদ, চট্টগ্রাম"></div>
-     <div class="ic-checkout-field full"><label for="icZone">ডেলিভারি এলাকা *</label><select id="icZone" name="zone"><option value="ctg_city">চট্টগ্রাম সিটির মধ্যে — ৳৮০</option><option value="dhaka">চট্টগ্রাম থেকে ঢাকা — ৳১৫০</option><option value="other_district">চট্টগ্রাম থেকে অন্যান্য জেলা — ৳১৮০</option></select></div>
-     <div class="ic-delivery-hint"><b>🚚 নির্ধারিত কুরিয়ার চার্জ</b><br><span class="ic-hint">চট্টগ্রাম সিটি ৳৮০ · ঢাকা ৳১৫০ · অন্যান্য জেলা ৳১৮০</span></div>
+     <div class="ic-checkout-field full"><label for="icZone">ডেলিভারি এলাকা *</label><select id="icZone" name="zone"><option value="ctg_city">চট্টগ্রাম সিটির মধ্যে — ৳৭০</option><option value="dhaka">চট্টগ্রামের বাইরে — ৳১৮০</option><option value="other_district">চট্টগ্রাম থেকে অন্যান্য জেলা — ৳১৮০</option></select></div>
+     <div class="ic-delivery-hint"><b>🚚 নির্ধারিত কুরিয়ার চার্জ</b><br><span class="ic-hint">চট্টগ্রাম সিটি ৳৭০ · চট্টগ্রামের বাইরে ৳১৮০</span></div>
      <div class="ic-checkout-field full"><label for="icAddress">সম্পূর্ণ ডেলিভারি ঠিকানা *</label><textarea id="icAddress" name="address" required placeholder="বাসা/ফ্ল্যাট, রোড, এলাকা, থানা, জেলা"></textarea><small class="ic-hint">সঠিক ঠিকানা দিলে ডেলিভারি সহজ হবে</small></div>
      <div class="ic-checkout-field full"><label for="icPayment">পেমেন্ট পদ্ধতি *</label><select id="icPayment" name="payment"><option>ক্যাশ অন ডেলিভারি</option><option>bKash</option><option>Nagad</option><option>Rocket</option><option>Upay</option><option>দোকান থেকে সংগ্রহ ও পেমেন্ট</option></select></div>
      <div class="ic-mobile-payment" id="icBankInfo" hidden><b>মোবাইল ব্যাংকিং নম্বর: 01853627911</b><div class="ic-hint">পেমেন্ট করার আগে WhatsApp-এ অর্ডার ও মোট টাকা নিশ্চিত করুন।</div><div class="ic-checkout-field" style="margin-top:10px"><label for="icTrx">ট্রানজেকশন আইডি (ঐচ্ছিক)</label><input id="icTrx" name="trx" placeholder="TrxID লিখুন"></div></div>
@@ -123,14 +123,14 @@
   $('icProductScreen').classList.remove('active');$('icCheckoutScreen').classList.add('active');document.body.classList.add('ic-screen-open');
   const payment=$('icPayment'),bank=$('icBankInfo');payment.addEventListener('change',()=>bank.hidden=!['bKash','Nagad','Rocket','Upay'].includes(payment.value));
   const priceNum=Number(String(p.price||'').replace(/[^\d.]/g,''))||0;
-  const deliveryFor=zone=>zone==='ctg_city'?80:zone==='dhaka'?150:180;
+  const deliveryFor=zone=>zone==='ctg_city'?70:180;
   const fmt=n=>'৳ '+Number(n||0).toLocaleString('en-BD');
   function refreshTotals(){const q=Math.max(1,Number($('icQty').value)||1),fee=deliveryFor($('icZone').value);$('icDeliveryFee').textContent=fmt(fee);$('icTotal').textContent=priceNum?fmt(priceNum*q+fee):'দাম জানতে যোগাযোগ করুন';}
   $('icQty').addEventListener('input',refreshTotals);$('icZone').addEventListener('change',refreshTotals);refreshTotals();
   $('icCheckoutForm').addEventListener('submit',async e=>{
    e.preventDefault();const form=e.currentTarget;if(!form.reportValidity())return;
    const f=new FormData(form),q=Math.max(1,Number(f.get('quantity'))||1),zone=String(f.get('zone')),delivery=deliveryFor(zone),subtotal=priceNum*q,total=subtotal+delivery;
-   const order={productId:p.id,productName:p.name||'',brand:p.brand||'',model:p.model||'',unitPrice:priceNum,quantity:q,subtotal,deliveryZone:zone,deliveryLabel:zone==='ctg_city'?'চট্টগ্রাম সিটির মধ্যে':zone==='dhaka'?'চট্টগ্রাম থেকে ঢাকা':'চট্টগ্রাম থেকে অন্যান্য জেলা',deliveryCharge:delivery,total,customerName:String(f.get('name')).trim(),phone:String(f.get('phone')).trim(),area:String(f.get('area')).trim(),address:String(f.get('address')).trim(),payment:String(f.get('payment')),trx:String(f.get('trx')||'').trim(),notes:String(f.get('notes')||'').trim(),status:'নতুন',createdAt:firebase.firestore.FieldValue.serverTimestamp()};
+   const order={productId:p.id,productName:p.name||'',brand:p.brand||'',model:p.model||'',unitPrice:priceNum,quantity:q,subtotal,deliveryZone:zone,deliveryLabel:zone==='ctg_city'?'চট্টগ্রাম সিটির মধ্যে':zone==='ctg_city'?'চট্টগ্রাম সিটির মধ্যে':'চট্টগ্রামের বাইরে',deliveryCharge:delivery,total,customerName:String(f.get('name')).trim(),phone:String(f.get('phone')).trim(),area:String(f.get('area')).trim(),address:String(f.get('address')).trim(),payment:String(f.get('payment')),trx:String(f.get('trx')||'').trim(),notes:String(f.get('notes')||'').trim(),status:'নতুন',createdAt:firebase.firestore.FieldValue.serverTimestamp()};
    const btn=form.querySelector('.ic-checkout-submit');btn.disabled=true;btn.textContent='অর্ডার সংরক্ষণ হচ্ছে...';
    try{
     const doc=await firebase.firestore().collection('orders').add(order);order.orderId=doc.id;
